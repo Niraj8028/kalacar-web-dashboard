@@ -17,6 +17,9 @@ test("Trust and checkout: every line's words, icons and switches save together, 
   await buy.getByLabel("Icon before the text").selectOption("star");
   await buy.getByRole("checkbox", { name: /Show payment names/ }).uncheck();
   await card.getByLabel(/Orders after this time count from the next day/).selectOption("16");
+  const secured = card.locator("fieldset", { has: page.getByText("“Secured by” line", { exact: true }) });
+  await secured.getByRole("checkbox", { name: "Show above Pay at checkout" }).uncheck();
+  await secured.getByRole("textbox", { name: /^Text/ }).fill("Secured by");
   await card.getByRole("textbox", { name: /^Pay button text/ }).fill("Pay {total} now");
   await card.getByRole("checkbox", { name: /Show the tax note/ }).uncheck();
   const leave = card.locator("fieldset", { has: page.getByText("“Before you go” panel", { exact: true }) });
@@ -28,7 +31,8 @@ test("Trust and checkout: every line's words, icons and switches save together, 
   await expect(card.getByText("Saved. The shop is updated.")).toBeVisible();
   const saved = (state.saved.find(item => "productPage" in item) as { productPage: Record<string, unknown> }).productPage;
   expect(saved).toMatchObject({
-    buyNow: { label: "Order now", icon: "star", showMarks: false }, deliveryDates: { cutoffHour: 16 }, payButton: { label: "Pay {total} now" },
+    buyNow: { label: "Order now", icon: "star", showMarks: false },
+    securedBy: { showOnProduct: true, showOnCheckout: false, icon: "secure", text: "Secured by", image: "" }, deliveryDates: { cutoffHour: 16 }, payButton: { label: "Pay {total} now" },
     bagTrust: { taxNote: { show: false } }, leaveSurvey: { contact: { title: "Kisi insaan se baat karein", showCall: false } },
     // Other product page settings are kept as they were.
     stickyBar: { show: true }, whatsappHelp: { show: true, label: "Chat" },

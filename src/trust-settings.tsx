@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { errorText, getJson, sendJson } from "./admin-api";
-import { Check, SaveBar, TextField } from "./editor-fields";
+import { Check, ImageField, SaveBar, TextField } from "./editor-fields";
 import { DEFAULT_TRUST, MAX_TRUST_ITEMS, TRUST_ICONS, type IconName, type ProductPageContent } from "./site-content-types";
 
 type Trust = typeof DEFAULT_TRUST;
@@ -16,6 +16,7 @@ function withDefaults(page: Partial<ProductPageContent>): Trust {
     bagTrust: { ...d.bagTrust, ...page.bagTrust, delivery: { ...d.bagTrust.delivery, ...page.bagTrust?.delivery }, taxNote: { ...d.bagTrust.taxNote, ...page.bagTrust?.taxNote }, youSave: { ...d.bagTrust.youSave, ...page.bagTrust?.youSave } },
     secureCheckout: { ...d.secureCheckout, ...page.secureCheckout },
     paymentBox: { ...d.paymentBox, ...page.paymentBox },
+    securedBy: { ...d.securedBy, ...page.securedBy },
     payButton: { ...d.payButton, ...page.payButton },
     whatsappFloat: { ...d.whatsappFloat, ...page.whatsappFloat },
     leaveSurvey: { ...d.leaveSurvey, ...l, contact: { ...d.leaveSurvey.contact, ...l?.contact }, reasons: d.leaveSurvey.reasons.map(reason => ({ ...reason, ...l?.reasons?.find(item => item.key === reason.key) })) },
@@ -47,7 +48,7 @@ export function TrustSettingsPanel() {
   const shell = (children: React.ReactNode) => <section className={`panel settings-card${dirty ? " dirty" : ""}`} aria-labelledby="trust-settings-title"><div className="panel-head"><div><p className="overline">PRODUCT PAGE, BAG AND CHECKOUT</p><h2 id="trust-settings-title">Trust and checkout</h2></div></div>{children}</section>;
   if (!draft || !saved) return shell(error ? <p className="order-detail-error" role="alert">{error}</p> : <p className="muted">Loading settings…</p>);
   const set = <K extends keyof Trust>(key: K, change: Partial<Trust[K]>) => { setDraft(current => current && { ...current, [key]: { ...current[key], ...change } }); setMessage(""); };
-  const { trustStrip, deliveryDates, buyNow, bagTrust, secureCheckout, paymentBox, payButton, whatsappFloat, leaveSurvey, preDispatch } = draft;
+  const { trustStrip, deliveryDates, buyNow, bagTrust, secureCheckout, paymentBox, securedBy, payButton, whatsappFloat, leaveSurvey, preDispatch } = draft;
   const editItem = (index: number, change: Partial<Trust["trustStrip"]["items"][number]>) => set("trustStrip", { items: trustStrip.items.map((item, i) => i === index ? { ...item, ...change } : item) });
   const setBag = <K extends "delivery" | "taxNote" | "youSave">(key: K, change: Partial<Trust["bagTrust"][K]>) => set("bagTrust", { [key]: { ...bagTrust[key], ...change } } as Partial<Trust["bagTrust"]>);
   const setContact = (change: Partial<Trust["leaveSurvey"]["contact"]>) => set("leaveSurvey", { contact: { ...leaveSurvey.contact, ...change } });
@@ -83,6 +84,14 @@ export function TrustSettingsPanel() {
       <IconPick label="Icon before the text" value={buyNow.icon} onChange={icon => set("buyNow", { icon })} />
       <Check label="Show payment names under the text" checked={buyNow.showMarks} onChange={showMarks => set("buyNow", { showMarks })} />
       <TextField label="Payment names" value={buyNow.marks} max={100} onChange={marks => set("buyNow", { marks })} hint="Separate with commas, e.g. UPI, GPay, PhonePe, Paytm." />
+    </fieldset>
+
+    <fieldset className="editor-group"><legend>“Secured by” line</legend>
+      <Check label="Show under the Buy buttons on product pages" checked={securedBy.showOnProduct} onChange={showOnProduct => set("securedBy", { showOnProduct })} />
+      <Check label="Show above Pay at checkout" checked={securedBy.showOnCheckout} onChange={showOnCheckout => set("securedBy", { showOnCheckout })} />
+      <div className="editor-row"><IconPick value={securedBy.icon} onChange={icon => set("securedBy", { icon })} /><TextField label="Text" value={securedBy.text} max={60} onChange={text => set("securedBy", { text })} hint="If your picture already has the Razorpay logo, write just “Secured by”." /></div>
+      <ImageField label="Logos picture (e.g. Razorpay, GPay, PhonePe)" value={securedBy.image} onChange={image => set("securedBy", { image })} />
+      <TextField label="What the picture shows" value={securedBy.imageAlt} max={120} onChange={imageAlt => set("securedBy", { imageAlt })} hint="Read out by screen readers and shown if the picture can't load." />
     </fieldset>
 
     <fieldset className="editor-group"><legend>Delivery dates</legend>
