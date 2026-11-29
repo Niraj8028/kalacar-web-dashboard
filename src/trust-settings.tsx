@@ -49,6 +49,11 @@ export function TrustSettingsPanel() {
   if (!draft || !saved) return shell(error ? <p className="order-detail-error" role="alert">{error}</p> : <p className="muted">Loading settings…</p>);
   const set = <K extends keyof Trust>(key: K, change: Partial<Trust[K]>) => { setDraft(current => current && { ...current, [key]: { ...current[key], ...change } }); setMessage(""); };
   const { trustStrip, deliveryDates, buyNow, bagTrust, secureCheckout, paymentBox, securedBy, payButton, whatsappFloat, leaveSurvey, preDispatch } = draft;
+  const moveItem = (index: number, step: number) => {
+    const items = [...trustStrip.items];
+    [items[index], items[index + step]] = [items[index + step], items[index]];
+    set("trustStrip", { items });
+  };
   const editItem = (index: number, change: Partial<Trust["trustStrip"]["items"][number]>) => set("trustStrip", { items: trustStrip.items.map((item, i) => i === index ? { ...item, ...change } : item) });
   const setBag = <K extends "delivery" | "taxNote" | "youSave">(key: K, change: Partial<Trust["bagTrust"][K]>) => set("bagTrust", { [key]: { ...bagTrust[key], ...change } } as Partial<Trust["bagTrust"]>);
   const setContact = (change: Partial<Trust["leaveSurvey"]["contact"]>) => set("leaveSurvey", { contact: { ...leaveSurvey.contact, ...change } });
@@ -69,11 +74,13 @@ export function TrustSettingsPanel() {
     <p className="muted">Everything here helps shoppers trust the shop before they pay. Change any words, pick icons, or switch a part off. Only promise what you always do.</p>
 
     <fieldset className="editor-group"><legend>Trust strip under the Buy buttons</legend>
-      <Check label="Show the trust strip" checked={trustStrip.show} onChange={show => set("trustStrip", { show })} hint="Up to 4 promises with icons, on every product page." />
+      <Check label="Show the trust strip" checked={trustStrip.show} onChange={show => set("trustStrip", { show })} hint="Up to 4 promises with icons, 2 per row on every product page. Use ↑ ↓ to change the order: left to right, then the next row." />
       {trustStrip.items.map((item, index) => <div className="editor-row" key={index}>
         <IconPick value={item.icon} onChange={icon => editItem(index, { icon })} />
         <TextField label={`Promise ${index + 1}`} value={item.title} max={40} onChange={title => editItem(index, { title })} />
         <TextField label="Small line under it" value={item.text} max={60} onChange={text => editItem(index, { text })} />
+        <button className="text-button" type="button" disabled={index === 0} onClick={() => moveItem(index, -1)} aria-label={`Move promise ${index + 1} up`}>↑</button>
+        <button className="text-button" type="button" disabled={index === trustStrip.items.length - 1} onClick={() => moveItem(index, 1)} aria-label={`Move promise ${index + 1} down`}>↓</button>
         <button className="text-button" type="button" onClick={() => set("trustStrip", { items: trustStrip.items.filter((_, i) => i !== index) })}>Remove</button>
       </div>)}
       <button className="secondary" type="button" disabled={trustStrip.items.length >= MAX_TRUST_ITEMS} onClick={() => set("trustStrip", { items: [...trustStrip.items, { icon: "check", title: "", text: "" }] })}>+ Add promise</button>
@@ -96,8 +103,8 @@ export function TrustSettingsPanel() {
 
     <fieldset className="editor-group"><legend>Delivery dates</legend>
       <Check label="Show delivery dates" checked={deliveryDates.show} onChange={show => set("deliveryDates", { show })} hint="Off: the line says “Delivered in 3–7 business days.” instead. Dates come from the delivery time in Product page settings, skipping Sundays." />
-      <TextField label="Text" value={deliveryDates.text} max={120} onChange={text => set("deliveryDates", { text })} hint="{from} and {to} become the dates, e.g. “Thu, 3 Dec”." />
-      <TextField label="Line after it" value={deliveryDates.note} max={120} onChange={note => set("deliveryDates", { note })} hint="Leave empty to hide it." />
+      <TextField label="Text" value={deliveryDates.text} max={120} onChange={text => set("deliveryDates", { text })} hint="{from} and {to} become the dates in bold, e.g. “Thu 3 Dec”. Shown above Add to bag." />
+      <TextField label="Small line under it" value={deliveryDates.note} max={120} onChange={note => set("deliveryDates", { note })} hint="Starts with * when the text above ends with *. Leave empty to hide it." />
       <label className="editor-field">Orders after this time count from the next day (India time)<select value={deliveryDates.cutoffHour} onChange={event => set("deliveryDates", { cutoffHour: Number(event.target.value) })}>{Array.from({ length: 24 }, (_, hour) => <option key={hour} value={hour}>{hourLabel(hour)}</option>)}</select></label>
     </fieldset>
 

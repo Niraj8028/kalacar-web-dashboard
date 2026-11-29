@@ -35,9 +35,8 @@ export type ProductPageContent = {
   stockCount: { show: boolean };
   googleReviews: { show: boolean };
   /** "Delivered in {estimate}." on the product page, bag, checkout, order confirmed and the order email; `free` adds "Free delivery". */
-  delivery: { estimate: string; note: string; free: { show: boolean; text: string }; freeUnderStock: { show: boolean } };
+  delivery: { estimate: string; note: string; free: { show: boolean; text: string } };
   /** Off hides the green "In stock" in the buy box; low stock and out of stock messages still show. */
-  inStock: { show: boolean };
   trustStrip: { show: boolean; items: TrustItem[] };
   deliveryDates: { show: boolean; cutoffHour: number; text: string; note: string };
   buyNow: { label: string; icon: IconName; showMarks: boolean; marks: string };
@@ -51,7 +50,7 @@ export type ProductPageContent = {
   preDispatch: { show: boolean; title: string; text: string };
 };
 /** The icons the shop can show; "none" hides the icon. */
-export const TRUST_ICONS = [["none", "No icon"], ["delivery", "Delivery truck"], ["breakage", "Shield"], ["secure", "Lock"], ["photo", "Camera"], ["whatsapp", "Chat"], ["phone", "Phone"], ["gift", "Gift"], ["check", "Tick"], ["star", "Star"], ["heart", "Heart"]] as const;
+export const TRUST_ICONS = [["none", "No icon"], ["delivery", "Delivery truck"], ["breakage", "Shield"], ["secure", "Lock"], ["photo", "Camera"], ["whatsapp", "Chat"], ["phone", "Phone"], ["support", "Customer support (headset)"], ["gift", "Gift"], ["check", "Tick"], ["star", "Star"], ["heart", "Heart"]] as const;
 export type IconName = (typeof TRUST_ICONS)[number][0];
 export type TrustItem = { icon: IconName; title: string; text: string };
 export const MAX_TRUST_ITEMS = 4;
@@ -66,12 +65,12 @@ export const TRUST_KEYS: string[] = ["trustStrip", "deliveryDates", "buyNow", "b
 /** Same as the shop's defaults for the trust and checkout settings. */
 export const DEFAULT_TRUST: Pick<ProductPageContent, "trustStrip" | "deliveryDates" | "buyNow" | "bagTrust" | "secureCheckout" | "paymentBox" | "securedBy" | "payButton" | "whatsappFloat" | "leaveSurvey" | "preDispatch"> = {
   trustStrip: { show: true, items: [
-    { icon: "delivery", title: "Free delivery", text: "Across India" },
+    { icon: "photo", title: "Photo & video", text: "Of your actual murti before dispatch, on WhatsApp" },
     { icon: "breakage", title: "Breakage covered", text: "Free replacement" },
-    { icon: "photo", title: "Photo before dispatch", text: "Of your actual murti, on WhatsApp" },
     { icon: "secure", title: "Secure payment", text: "UPI, cards and net banking" },
+    { icon: "support", title: "Customer support", text: "Order by talking to a real person" },
   ] },
-  deliveryDates: { show: true, cutoffHour: 14, text: "Order today, get it between {from} – {to}.", note: "Exact date depends on your PIN code." },
+  deliveryDates: { show: true, cutoffHour: 14, text: "Estimated delivery {from} to {to}*", note: "Exact date depends on your PIN code." },
   buyNow: { label: "Buy now", icon: "secure", showMarks: true, marks: "UPI, GPay, PhonePe, Paytm" },
   bagTrust: { showLine: true, delivery: { show: true, label: "Delivery", value: "FREE" }, taxNote: { show: true, text: "Inclusive of all taxes" }, youSave: { show: true, text: "You save {amount} on this order" } },
   secureCheckout: { show: true, icon: "secure", label: "Secure checkout" },
@@ -101,8 +100,7 @@ export const DEFAULT_EYEBROW = { show: true, text: "{category} · SMALL DEVOTION
 export const DEFAULT_STOCK_COUNT = { show: false };
 export const DEFAULT_GOOGLE_REVIEWS = { show: true };
 /** Same as the shop's built-in delivery wording. */
-export const DEFAULT_DELIVERY: ProductPageContent["delivery"] = { estimate: "3–7 business days", note: "Carefully chosen, packed and shipped by us.", free: { show: true, text: "Free delivery across India" }, freeUnderStock: { show: false } };
-export const DEFAULT_IN_STOCK = { show: true };
+export const DEFAULT_DELIVERY: ProductPageContent["delivery"] = { estimate: "3–7 business days", note: "Carefully chosen, packed and shipped by us.", free: { show: true, text: "Free delivery across India" } };
 /** Suggested "Why choose" text, matching the shop's built-in text. */
 export const SUGGESTED_WHY = {
   description: "Small murtis made with devotion, checked and packed by us, and sent safely to your home.",

@@ -7,10 +7,14 @@ test("Trust and checkout: every line's words, icons and switches save together, 
   await page.goto("/settings?tab=trust");
   const card = page.locator("section", { has: page.getByRole("heading", { name: "Trust and checkout" }) });
   // Settings saved before this tab existed open with the shop's defaults.
-  await expect(card.getByRole("textbox", { name: "Promise 1" })).toHaveValue("Free delivery");
+  await expect(card.getByRole("textbox", { name: "Promise 1" })).toHaveValue("Photo & video");
   await expect(card.getByRole("textbox", { name: /^Promise/ })).toHaveCount(4);
   await expect(card.getByRole("button", { name: "+ Add promise" })).toBeDisabled();
   await card.getByRole("textbox", { name: "Promise 2" }).fill("Breakage replaced free");
+  await expect(card.getByRole("button", { name: "Move promise 1 up" })).toBeDisabled();
+  await card.getByRole("button", { name: "Move promise 1 down" }).click();
+  await expect(card.getByRole("textbox", { name: "Promise 1" })).toHaveValue("Breakage replaced free");
+  await expect(card.locator(".editor-row select").nth(3)).toHaveValue("support");
   await card.getByRole("button", { name: "Remove" }).nth(3).click();
   const buy = card.locator("fieldset", { has: page.getByText("Buy now button", { exact: true }) });
   await buy.getByRole("textbox", { name: "Button text" }).fill("Order now");
@@ -40,7 +44,7 @@ test("Trust and checkout: every line's words, icons and switches save together, 
   const survey = saved.leaveSurvey as { reasons: { key: string; label: string; show: boolean }[] };
   expect(survey.reasons[0]).toEqual({ key: "cod", label: "COD chahiye", show: true });
   expect(survey.reasons[3]).toMatchObject({ key: "price", show: false });
-  expect((saved.trustStrip as { items: { title: string }[] }).items.map(item => item.title)).toEqual(["Free delivery", "Breakage replaced free", "Photo before dispatch"]);
+  expect((saved.trustStrip as { items: { title: string }[] }).items.map(item => item.title)).toEqual(["Breakage replaced free", "Photo & video", "Secure payment"]);
   expect(saved).not.toHaveProperty("freeGift");
   await expectFits(page);
   expect(errors).toEqual([]);
